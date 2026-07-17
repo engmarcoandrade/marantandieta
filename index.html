@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Meu Treino">
+<meta name="theme-color" content="#123f5e">
+<link rel="apple-touch-icon" href="icone.png">
+<title>Meu Treino</title>
+<style>
+  :root{
+    --navy:#123f5e; --navy-deep:#0c2c42; --laranja:#e8721c; --laranja-suave:#fdf0e4;
+    --verde:#1e8e5a; --fundo:#eef1f4; --card:#ffffff; --tinta:#22303a; --tinta-suave:#6b7a86;
+    --linha:#dde3e8; --raio:14px;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:var(--fundo); color:var(--tinta); font-size:16px;
+    padding-bottom:76px;
+  }
+  .topo{
+    background:linear-gradient(160deg,var(--navy) 0%,var(--navy-deep) 100%);
+    color:#fff; padding:20px 18px 24px; border-radius:0 0 22px 22px;
+  }
+  .topo .data{font-size:.8rem;letter-spacing:.14em;text-transform:uppercase;opacity:.75}
+  .topo h1{
+    font-size:1.65rem;font-weight:800;letter-spacing:.02em;margin-top:4px;line-height:1.15;
+    text-transform:uppercase;
+  }
+  .topo .sub{font-size:.92rem;opacity:.85;margin-top:4px}
+  .faixa{display:inline-block;background:var(--laranja);color:#fff;font-weight:700;
+    font-size:.78rem;letter-spacing:.1em;text-transform:uppercase;
+    padding:4px 12px;border-radius:99px;margin-top:12px}
+  main{padding:16px 14px 8px;max-width:560px;margin:0 auto}
+  .card{background:var(--card);border-radius:var(--raio);padding:16px;margin-bottom:14px;
+    box-shadow:0 1px 3px rgba(18,63,94,.08)}
+  .card h2{font-size:.82rem;letter-spacing:.12em;text-transform:uppercase;
+    color:var(--tinta-suave);font-weight:700;margin-bottom:12px}
+  /* ------ exercícios ------ */
+  .exercicio{display:flex;align-items:flex-start;gap:12px;padding:12px 4px;border-bottom:1px solid var(--linha)}
+  .exercicio:last-child{border-bottom:none}
+  .exercicio input[type=checkbox]{
+    appearance:none;width:26px;height:26px;flex:0 0 26px;border:2.5px solid var(--navy);
+    border-radius:8px;margin-top:2px;cursor:pointer;position:relative;transition:.15s}
+  .exercicio input[type=checkbox]:checked{background:var(--verde);border-color:var(--verde)}
+  .exercicio input[type=checkbox]:checked::after{
+    content:"✓";color:#fff;font-weight:900;font-size:16px;position:absolute;inset:0;
+    display:flex;align-items:center;justify-content:center}
+  .exercicio .nome{font-weight:700;font-size:1rem}
+  .exercicio.feito .nome{text-decoration:line-through;color:var(--tinta-suave)}
+  .exercicio .meta{color:var(--laranja);font-weight:700;font-size:.85rem;margin-top:1px}
+  .exercicio .dica{color:var(--tinta-suave);font-size:.85rem;margin-top:2px;line-height:1.35}
+  .btn-video{
+    display:inline-flex;align-items:center;gap:5px;margin-top:7px;
+    font-size:.8rem;font-weight:700;color:var(--laranja);text-decoration:none;
+    border:1.5px solid var(--laranja);border-radius:99px;padding:4px 12px}
+  .btn-video:active{background:var(--laranja-suave)}
+  .barra-treino{height:10px;background:var(--linha);border-radius:99px;overflow:hidden;margin-top:6px}
+  .barra-treino > div{height:100%;background:var(--verde);width:0%;transition:width .4s;border-radius:99px}
+  .msg-descanso{text-align:center;padding:26px 10px;color:var(--tinta-suave);line-height:1.5}
+  .msg-descanso .bola{font-size:2.6rem;display:block;margin-bottom:8px}
+  /* ------ peso ------ */
+  .linha-input{display:flex;gap:10px}
+  .linha-input input{
+    flex:1;font-size:1.25rem;font-weight:700;padding:12px 14px;border:2px solid var(--linha);
+    border-radius:12px;color:var(--tinta);background:#fbfcfd;min-width:0}
+  .linha-input input:focus{outline:none;border-color:var(--navy)}
+  .botao{
+    background:var(--navy);color:#fff;font-weight:700;font-size:1rem;border:none;
+    padding:12px 20px;border-radius:12px;cursor:pointer;letter-spacing:.02em}
+  .botao:active{transform:scale(.97)}
+  .botao.laranja{background:var(--laranja)}
+  .aviso{font-size:.85rem;color:var(--verde);font-weight:600;margin-top:8px;min-height:1.2em}
+  .grafico-caixa{margin-top:6px}
+  .estat{display:flex;gap:10px;margin-top:12px}
+  .estat > div{flex:1;background:var(--fundo);border-radius:12px;padding:10px;text-align:center}
+  .estat .num{font-size:1.25rem;font-weight:800;color:var(--navy)}
+  .estat .rot{font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;color:var(--tinta-suave);margin-top:2px}
+  .hist-item{display:flex;justify-content:space-between;padding:9px 4px;border-bottom:1px solid var(--linha);font-size:.95rem}
+  .hist-item:last-child{border-bottom:none}
+  .hist-item .d{color:var(--tinta-suave)}
+  .hist-item .p{font-weight:700}
+  .hist-item .delta{font-size:.85rem;font-weight:700;margin-left:8px}
+  .delta.desce{color:var(--verde)} .delta.sobe{color:#c0392b}
+  /* ------ meta / anel ------ */
+  .anel-caixa{display:flex;flex-direction:column;align-items:center;padding:8px 0 4px}
+  .anel-txt{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+  .anel-txt .pct{font-size:2.1rem;font-weight:900;color:var(--navy);line-height:1}
+  .anel-txt .rot{font-size:.68rem;letter-spacing:.12em;text-transform:uppercase;color:var(--tinta-suave);margin-top:3px}
+  .anel-wrap{position:relative;width:190px;height:190px}
+  .meta-frase{text-align:center;color:var(--tinta-suave);font-size:.92rem;margin-top:10px;line-height:1.45}
+  .meta-frase b{color:var(--tinta)}
+  .vazio{text-align:center;color:var(--tinta-suave);padding:18px 8px;line-height:1.5;font-size:.95rem}
+  /* ------ navegação ------ */
+  nav{
+    position:fixed;bottom:0;left:0;right:0;background:var(--card);
+    display:flex;border-top:1px solid var(--linha);z-index:10;
+    padding-bottom:env(safe-area-inset-bottom)}
+  nav button{
+    flex:1;background:none;border:none;padding:10px 4px 12px;cursor:pointer;
+    font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;
+    color:var(--tinta-suave);display:flex;flex-direction:column;align-items:center;gap:3px}
+  nav button .ico{font-size:1.35rem;line-height:1}
+  nav button.ativa{color:var(--laranja)}
+  .tela{display:none}.tela.ativa{display:block}
+  @media (prefers-reduced-motion: reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<header class="topo">
+  <div class="data" id="dataHoje"></div>
+  <h1 id="tituloDia">Carregando…</h1>
+  <div class="sub" id="subDia"></div>
+  <span class="faixa" id="faixaDia" hidden></span>
+</header>
+
+<main>
+  <!-- ================= HOJE ================= -->
+  <section class="tela ativa" id="tela-hoje">
+    <div class="card" id="cardTreino" hidden>
+      <h2>Treino de hoje</h2>
+      <div id="listaExercicios"></div>
+      <div class="barra-treino"><div id="barraTreino"></div></div>
+      <div class="aviso" id="avisoTreino"></div>
+    </div>
+    <div class="card" id="cardDescanso" hidden>
+      <div class="msg-descanso">
+        <span class="bola">⚽</span>
+        <b>Hoje é dia de descanso da academia.</b><br>
+        Aproveite pro futebol, alongamento ou recuperação.<br>
+        Seu próximo treino: <b id="proximoTreino"></b>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Peso de hoje — lançamento rápido</h2>
+      <div class="linha-input">
+        <input type="number" inputmode="decimal" step="0.1" min="30" max="300" id="pesoRapido" placeholder="Ex: 82,5">
+        <button class="botao laranja" id="btnPesoRapido">Salvar</button>
+      </div>
+      <div class="aviso" id="avisoPesoRapido"></div>
+    </div>
+  </section>
+
+  <!-- ================= PESO ================= -->
+  <section class="tela" id="tela-peso">
+    <div class="card">
+      <h2>Evolução do peso</h2>
+      <div class="grafico-caixa" id="graficoCaixa"><div class="vazio">Lance seu primeiro peso na aba Hoje para começar o gráfico.</div></div>
+      <div class="estat" id="estatPeso" hidden>
+        <div><div class="num" id="stAtual">–</div><div class="rot">Atual</div></div>
+        <div><div class="num" id="stInicial">–</div><div class="rot">Inicial</div></div>
+        <div><div class="num" id="stVariacao">–</div><div class="rot">Variação</div></div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Histórico</h2>
+      <div id="historicoPeso"><div class="vazio">Nenhum registro ainda.</div></div>
+    </div>
+  </section>
+
+  <!-- ================= META ================= -->
+  <section class="tela" id="tela-meta">
+    <div class="card">
+      <h2>Minha meta de peso</h2>
+      <div class="linha-input">
+        <input type="number" inputmode="decimal" step="0.1" min="30" max="300" id="metaInput" placeholder="Peso alvo (kg)">
+        <button class="botao" id="btnMeta">Definir</button>
+      </div>
+      <div class="aviso" id="avisoMeta"></div>
+    </div>
+    <div class="card">
+      <h2>Progresso rumo à meta</h2>
+      <div id="metaConteudo"><div class="vazio">Defina a meta acima e lance seu peso diariamente. O anel de progresso aparece aqui.</div></div>
+    </div>
+    <div class="card">
+      <h2>Frequência desta semana</h2>
+      <div id="freqSemana" class="vazio">Complete exercícios na aba Hoje para contar treinos.</div>
+    </div>
+  </section>
+</main>
+
+<nav>
+  <button class="ativa" data-tela="hoje"><span class="ico">🏋️</span>Hoje</button>
+  <button data-tela="peso"><span class="ico">📈</span>Peso</button>
+  <button data-tela="meta"><span class="ico">🎯</span>Meta</button>
+</nav>
+
+<script>
+/* ================= DADOS DO TREINO ================= */
+const TREINOS = {
+  1:{nome:"Dia 1 — Peito + Tríceps", ex:[
+    ["Supino reto","3 × 10–12","Desça a barra até quase tocar o peito, sem travar os cotovelos."],
+    ["Supino inclinado c/ halteres","3 × 10–12","Banco a 30–45°, desça até a linha do peito."],
+    ["Crucifixo","3 × 12","Movimento de abraço, cotovelos levemente dobrados."],
+    ["Tríceps na polia","3 × 10–12","Cotovelos fixos ao lado do corpo."],
+    ["Tríceps francês","3 × 10–12","Halter atrás da cabeça, cotovelos apontando pra cima."]]},
+  2:{nome:"Dia 2 — Costas + Bíceps", ex:[
+    ["Puxada na frente","3 × 10–12","Puxe a barra até a altura do queixo, tronco levemente inclinado."],
+    ["Remada sentada","3 × 10–12","Coluna reta, aperte as escápulas no final."],
+    ["Remada curvada c/ halteres","3 × 10–12","Tronco a 45°, pescoço neutro."],
+    ["Rosca direta","3 × 10–12","Cotovelos colados no tronco, sem balançar o corpo."],
+    ["Rosca martelo","3 × 10–12","Pegada neutra, palmas viradas uma pra outra."]]},
+  3:{nome:"Dia 3 — Ombros + Trapézio + Core", ex:[
+    ["Desenvolvimento c/ halteres","3 × 10–12","Sentado com encosto, sem arquear a lombar."],
+    ["Elevação lateral","3 × 12–15","Carga leve, suba até a linha dos ombros."],
+    ["Elevação frontal","3 × 12","Sem impulso do tronco."],
+    ["Encolhimento","3 × 12","Ombros em direção às orelhas, sem girar."],
+    ["Prancha","3 × 30–45 s","Corpo reto, abdômen contraído."]]},
+  4:{nome:"Dia 4 — Braços + Core", ex:[
+    ["Rosca alternada","3 × 10–12","Gire a palma pra cima durante a subida."],
+    ["Rosca concentrada","3 × 10–12","Cotovelo apoiado na parte interna da coxa."],
+    ["Tríceps testa","3 × 10–12","Cotovelos apontando pro teto."],
+    ["Tríceps coice","3 × 12","Braço colado ao corpo, estenda pra trás."],
+    ["Abdominal infra + oblíquos","3 × 15","Desça as pernas sem tocar o chão."]]}
+};
+/* Agenda padrão: seg=1, ter=2, qui=3, sex=4 | qua/sáb/dom = descanso */
+const AGENDA = {1:1, 2:2, 4:3, 5:4};
+const DIAS_PT = ["Domingo","Segunda-feira","Terça-feira","Quarta-feira","Quinta-feira","Sexta-feira","Sábado"];
+const CHAVE = "academia:dados";
+
+let dados = { pesos:[], checks:{}, meta:null };
+
+/* ================= UTIL ================= */
+const $ = id => document.getElementById(id);
+function hojeISO(){ const d=new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+function fmtData(iso){ const [a,m,d]=iso.split("-"); return d+"/"+m; }
+function fmtKg(v){ return v.toLocaleString("pt-BR",{minimumFractionDigits:1,maximumFractionDigits:1})+" kg"; }
+
+async function carregar(){
+  try{
+    const r = localStorage.getItem(CHAVE);
+    if(r){ dados = JSON.parse(r); }
+  }catch(e){ /* primeira visita ou dados corrompidos: começa do zero */ }
+  dados.pesos = dados.pesos || []; dados.checks = dados.checks || {};
+}
+async function salvar(){
+  try{ localStorage.setItem(CHAVE, JSON.stringify(dados)); return true; }
+  catch(e){ console.error("Falha ao salvar", e); return false; }
+}
+
+/* ================= TELA HOJE ================= */
+function montarHoje(){
+  const agora = new Date();
+  const dow = agora.getDay();
+  $("dataHoje").textContent = DIAS_PT[dow]+", "+agora.toLocaleDateString("pt-BR",{day:"numeric",month:"long"});
+  const nTreino = AGENDA[dow];
+  if(nTreino){
+    const t = TREINOS[nTreino];
+    $("tituloDia").textContent = t.nome.split("—")[1].trim();
+    $("subDia").textContent = "Aquecimento 5 min • Descanso 60–90 s entre séries";
+    $("faixaDia").textContent = t.nome.split("—")[0].trim();
+    $("faixaDia").hidden = false;
+    $("cardTreino").hidden = false; $("cardDescanso").hidden = true;
+    montarExercicios(nTreino, t);
+  }else{
+    $("tituloDia").textContent = "Dia de descanso";
+    $("subDia").textContent = "Recuperar também faz parte do treino";
+    $("faixaDia").hidden = true;
+    $("cardTreino").hidden = true; $("cardDescanso").hidden = false;
+    let prox = dow;
+    for(let i=1;i<=7;i++){ const c=(dow+i)%7; if(AGENDA[c]){ prox="… "+DIAS_PT[c]+" ("+TREINOS[AGENDA[c]].nome.split("—")[0].trim()+")"; break; } }
+    $("proximoTreino").textContent = prox;
+  }
+}
+function montarExercicios(nTreino, t){
+  const chaveDia = hojeISO();
+  const feitos = dados.checks[chaveDia] || [];
+  const caixa = $("listaExercicios"); caixa.innerHTML = "";
+  t.ex.forEach((e,i)=>{
+    const div = document.createElement("div");
+    div.className = "exercicio"+(feitos[i]?" feito":"");
+    const linkVideo = "https://www.youtube.com/results?search_query="
+      + encodeURIComponent("como fazer "+e[0]+" academia execução correta");
+    div.innerHTML = `<input type="checkbox" ${feitos[i]?"checked":""} aria-label="Concluir ${e[0]}">
+      <div><div class="nome">${e[0]}</div><div class="meta">${e[1]}</div><div class="dica">${e[2]}</div>
+      <a class="btn-video" href="${linkVideo}" target="_blank" rel="noopener">▶ Ver vídeo</a></div>`;
+    div.querySelector("input").addEventListener("change", async ev=>{
+      const arr = dados.checks[chaveDia] || new Array(t.ex.length).fill(false);
+      arr[i] = ev.target.checked;
+      dados.checks[chaveDia] = arr;
+      div.classList.toggle("feito", ev.target.checked);
+      atualizarBarra(t);
+      const ok = await salvar();
+      $("avisoTreino").textContent = ok ? (arr.every(Boolean)?"Treino completo! 💪":"") : "Não consegui salvar — tente de novo.";
+      montarFrequencia();
+    });
+    caixa.appendChild(div);
+  });
+  atualizarBarra(t);
+}
+function atualizarBarra(t){
+  const arr = dados.checks[hojeISO()] || [];
+  const n = arr.filter(Boolean).length;
+  $("barraTreino").style.width = (100*n/t.ex.length)+"%";
+}
+
+/* ================= PESO ================= */
+async function salvarPeso(valorStr, avisoEl){
+  const v = parseFloat(String(valorStr).replace(",","."));
+  if(!v || v<30 || v>300){ avisoEl.textContent = "Digite um peso válido entre 30 e 300 kg."; avisoEl.style.color="#c0392b"; return; }
+  const d = hojeISO();
+  const idx = dados.pesos.findIndex(p=>p.d===d);
+  if(idx>=0) dados.pesos[idx].p = v; else dados.pesos.push({d, p:v});
+  dados.pesos.sort((a,b)=>a.d<b.d?-1:1);
+  const ok = await salvar();
+  avisoEl.style.color = ok ? "var(--verde)" : "#c0392b";
+  avisoEl.textContent = ok ? "Peso de hoje salvo: "+fmtKg(v) : "Não consegui salvar — verifique a conexão e tente de novo.";
+  montarPeso(); montarMeta();
+}
+function montarPeso(){
+  const ps = dados.pesos;
+  const cx = $("graficoCaixa"), hist = $("historicoPeso");
+  if(ps.length===0){ return; }
+  /* estatísticas */
+  $("estatPeso").hidden = false;
+  const inicial = ps[0].p, atual = ps[ps.length-1].p, dif = atual-inicial;
+  $("stAtual").textContent = fmtKg(atual);
+  $("stInicial").textContent = fmtKg(inicial);
+  $("stVariacao").textContent = (dif>0?"+":"")+dif.toLocaleString("pt-BR",{minimumFractionDigits:1,maximumFractionDigits:1})+" kg";
+  /* gráfico SVG (últimos 30) */
+  const serie = ps.slice(-30);
+  const W=520,H=210,mx=34,my=18;
+  let min=Math.min(...serie.map(p=>p.p)), max=Math.max(...serie.map(p=>p.p));
+  if(dados.meta){ min=Math.min(min,dados.meta); max=Math.max(max,dados.meta); }
+  const folga=Math.max(0.5,(max-min)*0.15); min-=folga; max+=folga;
+  const X=i=> serie.length===1 ? W/2 : mx+(W-2*mx)*i/(serie.length-1);
+  const Y=v=> H-my-(H-2*my)*(v-min)/(max-min);
+  let svg = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto" role="img" aria-label="Gráfico da evolução do peso">`;
+  /* linhas de grade */
+  for(let g=0; g<4; g++){ const y=my+(H-2*my)*g/3;
+    svg += `<line x1="${mx}" y1="${y}" x2="${W-mx}" y2="${y}" stroke="#dde3e8" stroke-width="1"/>
+            <text x="${mx-6}" y="${y+4}" font-size="11" fill="#6b7a86" text-anchor="end">${(max-(max-min)*g/3).toFixed(1)}</text>`; }
+  /* linha da meta */
+  if(dados.meta){ const ym=Y(dados.meta);
+    svg += `<line x1="${mx}" y1="${ym}" x2="${W-mx}" y2="${ym}" stroke="#e8721c" stroke-width="2" stroke-dasharray="6 5"/>
+            <text x="${W-mx}" y="${ym-6}" font-size="11" fill="#e8721c" font-weight="700" text-anchor="end">meta ${dados.meta.toFixed(1)}</text>`; }
+  /* série */
+  const pts = serie.map((p,i)=>X(i)+","+Y(p.p)).join(" ");
+  svg += `<polyline points="${pts}" fill="none" stroke="#123f5e" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>`;
+  serie.forEach((p,i)=>{ svg += `<circle cx="${X(i)}" cy="${Y(p.p)}" r="4" fill="#123f5e"/>`; });
+  /* rótulos primeiro/último */
+  svg += `<text x="${X(0)}" y="${H-2}" font-size="11" fill="#6b7a86" text-anchor="middle">${fmtData(serie[0].d)}</text>`;
+  if(serie.length>1) svg += `<text x="${X(serie.length-1)}" y="${H-2}" font-size="11" fill="#6b7a86" text-anchor="middle">${fmtData(serie[serie.length-1].d)}</text>`;
+  svg += `</svg>`;
+  cx.innerHTML = svg;
+  /* histórico (mais recentes primeiro) */
+  hist.innerHTML = "";
+  [...ps].reverse().slice(0,20).forEach((p,i,arr)=>{
+    const ant = arr[i+1];
+    let delta = "";
+    if(ant){ const d=p.p-ant.p;
+      delta = `<span class="delta ${d<=0?"desce":"sobe"}">${d>0?"+":""}${d.toFixed(1)}</span>`; }
+    hist.innerHTML += `<div class="hist-item"><span class="d">${fmtData(p.d)}</span><span><span class="p">${fmtKg(p.p)}</span>${delta}</span></div>`;
+  });
+}
+
+/* ================= META ================= */
+function montarMeta(){
+  if(dados.meta) $("metaInput").placeholder = "Meta atual: "+dados.meta.toFixed(1)+" kg";
+  const cx = $("metaConteudo");
+  if(!dados.meta || dados.pesos.length===0){ return; }
+  const inicial = dados.pesos[0].p, atual = dados.pesos[dados.pesos.length-1].p, meta = dados.meta;
+  let pct;
+  if(Math.abs(inicial-meta) < 0.05){ pct = Math.abs(atual-meta)<0.05 ? 100 : 0; }
+  else{ pct = Math.round(100*(inicial-atual)/(inicial-meta)); }
+  const pctVis = Math.max(0, Math.min(100, pct));
+  const R=78, C=2*Math.PI*R, off=C*(1-pctVis/100);
+  const falta = Math.abs(atual-meta);
+  cx.innerHTML = `
+    <div class="anel-caixa"><div class="anel-wrap">
+      <svg viewBox="0 0 190 190" width="190" height="190" role="img" aria-label="Progresso de ${pctVis}% rumo à meta">
+        <circle cx="95" cy="95" r="${R}" fill="none" stroke="#dde3e8" stroke-width="14"/>
+        <circle cx="95" cy="95" r="${R}" fill="none" stroke="${pctVis>=100?"#1e8e5a":"#e8721c"}" stroke-width="14"
+          stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${off}"
+          transform="rotate(-90 95 95)"/>
+      </svg>
+      <div class="anel-txt"><div class="pct">${pctVis}%</div><div class="rot">da meta</div></div>
+    </div></div>
+    <div class="meta-frase">${
+      pctVis>=100
+      ? "<b>Meta alcançada!</b> 🎉 Que tal definir a próxima?"
+      : "Saiu de <b>"+fmtKg(inicial)+"</b>, está em <b>"+fmtKg(atual)+"</b>.<br>Faltam <b>"+falta.toFixed(1).replace(".",",")+" kg</b> para chegar em <b>"+fmtKg(meta)+"</b>."
+    }</div>`;
+}
+function montarFrequencia(){
+  const hoje = new Date();
+  const dow = hoje.getDay();
+  const seg = new Date(hoje); seg.setDate(hoje.getDate() - ((dow+6)%7)); /* segunda desta semana */
+  let feitos = 0;
+  for(let i=0;i<7;i++){
+    const d = new Date(seg); d.setDate(seg.getDate()+i);
+    const iso = d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+    const arr = dados.checks[iso];
+    if(arr && arr.some(Boolean)) feitos++;
+  }
+  const alvo = 4;
+  const el = $("freqSemana");
+  el.classList.remove("vazio");
+  el.innerHTML = `<div class="estat">
+    <div><div class="num">${feitos}/${alvo}</div><div class="rot">Treinos na semana</div></div>
+    <div><div class="num">${Math.min(100,Math.round(100*feitos/alvo))}%</div><div class="rot">Da meta semanal</div></div>
+  </div>`;
+}
+
+/* ================= NAVEGAÇÃO ================= */
+document.querySelectorAll("nav button").forEach(b=>{
+  b.addEventListener("click", ()=>{
+    document.querySelectorAll("nav button").forEach(x=>x.classList.remove("ativa"));
+    document.querySelectorAll(".tela").forEach(x=>x.classList.remove("ativa"));
+    b.classList.add("ativa");
+    $("tela-"+b.dataset.tela).classList.add("ativa");
+  });
+});
+
+/* ================= AÇÕES ================= */
+$("btnPesoRapido").addEventListener("click", ()=> salvarPeso($("pesoRapido").value, $("avisoPesoRapido")));
+$("btnMeta").addEventListener("click", async ()=>{
+  const v = parseFloat(String($("metaInput").value).replace(",","."));
+  const aviso = $("avisoMeta");
+  if(!v || v<30 || v>300){ aviso.textContent="Digite uma meta válida entre 30 e 300 kg."; aviso.style.color="#c0392b"; return; }
+  dados.meta = v;
+  const ok = await salvar();
+  aviso.style.color = ok ? "var(--verde)" : "#c0392b";
+  aviso.textContent = ok ? "Meta definida: "+fmtKg(v) : "Não consegui salvar — tente de novo.";
+  $("metaInput").value = "";
+  montarPeso(); montarMeta();
+});
+
+/* ================= INÍCIO ================= */
+(async function(){
+  await carregar();
+  montarHoje(); montarPeso(); montarMeta(); montarFrequencia();
+})();
+</script>
+</body>
+</html>
