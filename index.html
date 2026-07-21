@@ -21,7 +21,7 @@
   body{
     font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
     background:var(--fundo); color:var(--tinta); font-size:16px;
-    padding-bottom:76px;
+    padding-bottom:calc(110px + env(safe-area-inset-bottom));
   }
   .topo{
     background:linear-gradient(160deg,var(--navy) 0%,var(--navy-deep) 100%);
@@ -86,6 +86,10 @@
   .hist-item .d{color:var(--tinta-suave)}
   .hist-item .p{font-weight:700}
   .hist-item .delta{font-size:.85rem;font-weight:700;margin-left:8px}
+  .dieta-item{padding:10px 4px;border-bottom:1px solid var(--linha);font-size:.93rem;line-height:1.5}
+  .dieta-item:last-child{border-bottom:none}
+  .dieta-destaque{background:var(--laranja-suave);border-radius:12px;padding:12px;line-height:1.5;font-size:.95rem}
+  .dieta-destaque b{color:var(--laranja)}
   .delta.desce{color:var(--verde)} .delta.sobe{color:#c0392b}
   /* ------ meta / anel ------ */
   .anel-caixa{display:flex;flex-direction:column;align-items:center;padding:8px 0 4px}
@@ -164,6 +168,31 @@
     </div>
   </section>
 
+  <!-- ================= DIETA ================= -->
+  <section class="tela" id="tela-dieta">
+    <div class="card">
+      <h2>Orientação de hoje</h2>
+      <div id="dietaHoje"></div>
+    </div>
+    <div class="card">
+      <h2>Estrutura diária das refeições</h2>
+      <div class="dieta-item"><b>☕ Café da manhã</b><br>Sempre com uma fonte de proteína (ovos, iogurte natural, queijo branco) + 1 fruta. Evite pão com margarina + café com açúcar como refeição inteira.</div>
+      <div class="dieta-item"><b>🍛 Almoço</b><br>Regra do prato: metade de verduras e legumes, 1/4 de proteína (frango, carne magra, peixe, ovos), 1/4 de carboidrato (arroz, feijão, batata). Pode ser comida brasileira normal — a proporção é o segredo.</div>
+      <div class="dieta-item"><b>🥜 Lanche da tarde</b><br>1 fruta + 1 punhado de castanhas, ou iogurte natural. Nos dias de treino à noite, esse lanche vira seu pré-treino.</div>
+      <div class="dieta-item"><b>🍲 Jantar</b><br>Parecido com o almoço, porém mais leve no carboidrato. Sopa, omelete com salada e grelhados são ótimas opções.</div>
+      <div class="dieta-item"><b>💧 Ao longo do dia</b><br>2 a 3 litros de água. Corte líquidos calóricos: refrigerante, suco de caixinha e cerveja são os maiores sabotadores dos 10 kg. Álcool: quanto menos, mais rápido chega nos 70.</div>
+    </div>
+    <div class="card">
+      <h2>Regras de ouro para os −10 kg</h2>
+      <div class="dieta-item">1. Ritmo saudável: <b>0,5 a 1 kg por semana</b> — seus 10 kg chegam em 3 a 5 meses, sem sofrimento e sem efeito sanfona.</div>
+      <div class="dieta-item">2. Proteína em <b>todas</b> as refeições: segura a fome e protege o músculo que você está construindo.</div>
+      <div class="dieta-item">3. Não pule refeições pra "compensar" — isso costuma terminar em exagero à noite.</div>
+      <div class="dieta-item">4. Pese-se sempre <b>no mesmo horário</b> (de manhã, em jejum, após o banheiro) e lance no app. O que importa é a tendência da semana, não o número de um dia.</div>
+      <div class="dieta-item">5. Um escorregão não estraga nada — a média da semana é o que conta.</div>
+      <div class="dieta-item" style="color:var(--tinta-suave)">Estas são orientações gerais de alimentação saudável. Para um plano com quantidades calculadas pro seu corpo e rotina, vale uma consulta com nutricionista — inclusive muitos atendem pelo plano de saúde.</div>
+    </div>
+  </section>
+
   <!-- ================= META ================= -->
   <section class="tela" id="tela-meta">
     <div class="card">
@@ -188,39 +217,52 @@
 <nav>
   <button class="ativa" data-tela="hoje"><span class="ico">🏋️</span>Hoje</button>
   <button data-tela="peso"><span class="ico">📈</span>Peso</button>
+  <button data-tela="dieta"><span class="ico">🍽️</span>Dieta</button>
   <button data-tela="meta"><span class="ico">🎯</span>Meta</button>
 </nav>
 
 <script>
 /* ================= DADOS DO TREINO ================= */
 const TREINOS = {
-  1:{nome:"Dia 1 — Peito + Tríceps", ex:[
+  1:{nome:"Dia 1 — Superior: Peito + Tríceps", ex:[
     ["Supino reto","3 × 10–12","Desça a barra até quase tocar o peito, sem travar os cotovelos."],
     ["Supino inclinado c/ halteres","3 × 10–12","Banco a 30–45°, desça até a linha do peito."],
     ["Crucifixo","3 × 12","Movimento de abraço, cotovelos levemente dobrados."],
     ["Tríceps na polia","3 × 10–12","Cotovelos fixos ao lado do corpo."],
     ["Tríceps francês","3 × 10–12","Halter atrás da cabeça, cotovelos apontando pra cima."]]},
-  2:{nome:"Dia 2 — Costas + Bíceps", ex:[
+  2:{nome:"Dia 2 — Inferior: Quadríceps + Panturrilha", ex:[
+    ["Agachamento livre ou no smith","3 × 10–12","Pés na largura dos ombros, desça até as coxas ficarem paralelas ao chão."],
+    ["Leg press","3 × 10–12","Desça controlado até 90°, sem tirar o quadril do banco."],
+    ["Cadeira extensora","3 × 12","Estenda até quase travar o joelho e volte devagar."],
+    ["Panturrilha em pé","3 × 15","Suba na ponta dos pés o máximo que conseguir, desça devagar."],
+    ["Abdominal supra","3 × 15","Suba o tronco contraindo o abdômen, sem puxar o pescoço."]]},
+  3:{nome:"Dia 3 — Superior: Costas + Bíceps", ex:[
     ["Puxada na frente","3 × 10–12","Puxe a barra até a altura do queixo, tronco levemente inclinado."],
     ["Remada sentada","3 × 10–12","Coluna reta, aperte as escápulas no final."],
     ["Remada curvada c/ halteres","3 × 10–12","Tronco a 45°, pescoço neutro."],
     ["Rosca direta","3 × 10–12","Cotovelos colados no tronco, sem balançar o corpo."],
     ["Rosca martelo","3 × 10–12","Pegada neutra, palmas viradas uma pra outra."]]},
-  3:{nome:"Dia 3 — Ombros + Trapézio + Core", ex:[
+  4:{nome:"Dia 4 — Inferior: Posterior + Glúteo", ex:[
+    ["Stiff c/ halteres","3 × 10–12","Desça o peso rente às pernas, coluna reta, sinta alongar atrás da coxa."],
+    ["Mesa flexora","3 × 12","Flexione os joelhos trazendo o peso em direção ao glúteo."],
+    ["Afundo (avanço)","3 × 10 cada perna","Passo à frente, joelho de trás quase toca o chão. Tronco ereto."],
+    ["Elevação pélvica","3 × 12","Costas apoiadas no banco, suba o quadril contraindo o glúteo."],
+    ["Panturrilha sentado","3 × 15","Movimento completo, pausa de 1 s no topo."]]},
+  5:{nome:"Dia 5 — Superior: Ombros + Core", ex:[
     ["Desenvolvimento c/ halteres","3 × 10–12","Sentado com encosto, sem arquear a lombar."],
     ["Elevação lateral","3 × 12–15","Carga leve, suba até a linha dos ombros."],
     ["Elevação frontal","3 × 12","Sem impulso do tronco."],
     ["Encolhimento","3 × 12","Ombros em direção às orelhas, sem girar."],
     ["Prancha","3 × 30–45 s","Corpo reto, abdômen contraído."]]},
-  4:{nome:"Dia 4 — Braços + Core", ex:[
-    ["Rosca alternada","3 × 10–12","Gire a palma pra cima durante a subida."],
-    ["Rosca concentrada","3 × 10–12","Cotovelo apoiado na parte interna da coxa."],
-    ["Tríceps testa","3 × 10–12","Cotovelos apontando pro teto."],
-    ["Tríceps coice","3 × 12","Braço colado ao corpo, estenda pra trás."],
-    ["Abdominal infra + oblíquos","3 × 15","Desça as pernas sem tocar o chão."]]}
+  6:{nome:"Dia 6 — Inferior: Pernas completo + Core", ex:[
+    ["Agachamento goblet","3 × 12","Segure um halter junto ao peito, desça controlado."],
+    ["Leg press","3 × 12","Pés mais altos na plataforma pra pegar mais posterior."],
+    ["Cadeira abdutora","3 × 15","Abra as pernas contra a resistência, volte devagar."],
+    ["Panturrilha em pé","3 × 15","Alterne um dia pesado, um dia mais leve na semana."],
+    ["Abdominal infra + oblíquos","3 × 15","Desça as pernas sem tocar o chão, alterne com rotações."]]}
 };
-/* Agenda padrão: seg=1, ter=2, qui=3, sex=4 | qua/sáb/dom = descanso */
-const AGENDA = {1:1, 2:2, 4:3, 5:4};
+/* Agenda: seg a sáb, alternando superior e inferior | domingo = descanso */
+const AGENDA = {1:1, 2:2, 3:3, 4:4, 5:5, 6:6};
 const DIAS_PT = ["Domingo","Segunda-feira","Terça-feira","Quarta-feira","Quinta-feira","Sexta-feira","Sábado"];
 const CHAVE = "academia:dados";
 
@@ -260,7 +302,7 @@ function montarHoje(){
     montarExercicios(nTreino, t);
   }else{
     $("tituloDia").textContent = "Dia de descanso";
-    $("subDia").textContent = "Recuperar também faz parte do treino";
+    $("subDia").textContent = "Domingo: recuperação, futebol ou família — você mereceu";
     $("faixaDia").hidden = true;
     $("cardTreino").hidden = true; $("cardDescanso").hidden = false;
     let prox = dow;
@@ -399,13 +441,39 @@ function montarFrequencia(){
     const arr = dados.checks[iso];
     if(arr && arr.some(Boolean)) feitos++;
   }
-  const alvo = 4;
+  const alvo = 6;
   const el = $("freqSemana");
   el.classList.remove("vazio");
   el.innerHTML = `<div class="estat">
     <div><div class="num">${feitos}/${alvo}</div><div class="rot">Treinos na semana</div></div>
     <div><div class="num">${Math.min(100,Math.round(100*feitos/alvo))}%</div><div class="rot">Da meta semanal</div></div>
   </div>`;
+}
+
+/* ================= DIETA ================= */
+const DICAS_DIA = [
+  "Domingo é dia de planejar: se conseguir, deixe o almoço de amanhã encaminhado e a fruta do lanche separada. Quem planeja não decide com fome.",
+  "Comece a semana forte: capriche na proteína do café da manhã hoje — ovos são baratos e seguram a fome a manhã inteira.",
+  "Dia de perna pesado: coma o carboidrato do almoço sem medo (arroz e feijão são aliados) — ele vira energia pro treino.",
+  "Meio da semana: confira sua água. Se a garrafa não esvaziou 2 vezes até agora, acelere. Sede às vezes se disfarça de fome.",
+  "Hoje o treino é de posterior: um lanche com fruta + castanhas 1h antes evita treinar sem energia.",
+  "Sexta é o dia das armadilhas: happy hour e delivery. Vá, aproveite — mas escolha UMA indulgência, não todas. Cerveja OU sobremesa, e siga o jogo.",
+  "Sábado: treino de manhã libera o resto do dia. No churrasco ou almoço em família, encha metade do prato de salada primeiro — o resto se ajeita."
+];
+function montarDieta(){
+  const dow = new Date().getDay();
+  const nTreino = AGENDA[dow];
+  const tipoDia = nTreino ? (nTreino % 2 === 1 ? "treino de <b>membros superiores</b>" : "treino de <b>membros inferiores</b>") : "<b>descanso</b>";
+  let extra = "";
+  if(nTreino){
+    extra = nTreino % 2 === 0
+      ? "Dia de pernas gasta mais energia: não corte o carboidrato do almoço e beba água extra."
+      : "Após o treino, inclua proteína na refeição seguinte pra ajudar na recuperação dos músculos.";
+  } else {
+    extra = "Sem treino hoje: dia perfeito pra caprichar nos vegetais e dormir bem — a perda de peso também acontece no descanso.";
+  }
+  $("dietaHoje").innerHTML = `<div class="dieta-destaque">
+    Hoje é dia de ${tipoDia}.<br>${extra}<br><br><b>Dica do dia:</b> ${DICAS_DIA[dow]}</div>`;
 }
 
 /* ================= NAVEGAÇÃO ================= */
@@ -435,7 +503,7 @@ $("btnMeta").addEventListener("click", async ()=>{
 /* ================= INÍCIO ================= */
 (async function(){
   await carregar();
-  montarHoje(); montarPeso(); montarMeta(); montarFrequencia();
+  montarHoje(); montarPeso(); montarMeta(); montarFrequencia(); montarDieta();
 })();
 </script>
 </body>
